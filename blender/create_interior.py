@@ -261,8 +261,8 @@ area("Dining warm ceiling fill",(dcx,dy+2,H-.25),(dcx,dy+2,0),420,2.2)
 area("Living window daylight",(lcx,ly+1.2,2.8),(lcx,ly+3,0),900,3.0)
 area("Living warm ceiling fill",(lcx,ly+2.6,H-.2),(lcx,ly+2.6,0),550,2.5)
 # render settings
-scene=bpy.context.scene;scene.render.engine="CYCLES";scene.cycles.samples=48
-scene.render.resolution_x=1500;scene.render.resolution_y=1050;scene.render.resolution_percentage=100
+scene=bpy.context.scene;scene.render.engine="CYCLES";scene.cycles.samples=16;scene.cycles.use_denoising=True
+scene.render.resolution_x=1100;scene.render.resolution_y=770;scene.render.resolution_percentage=100
 scene.view_settings.view_transform="AgX"
 scene.render.image_settings.file_format="PNG"
 scene.render.film_transparent=False
