@@ -1,4 +1,4 @@
-name: Build Blender interior model
+name: Build and review Blender interior model
 
 on:
   push:
@@ -6,29 +6,69 @@ on:
       - "blender/**"
       - ".github/workflows/build-blender.yml"
   workflow_dispatch:
+    inputs:
+      visual_review_passed:
+        description: "Set true only after the generated renders have been visually inspected against the user's reference photos."
+        required: true
+        type: boolean
+        default: false
 
 jobs:
-  build:
+  technical-build:
+    name: Generate and technically validate candidate
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
       - name: Install Blender
         run: |
           sudo apt-get update
           sudo apt-get install -y blender
-      - name: Generate editable Blender project and preview
+
+      - name: Generate editable project and full-size previews
         run: |
           blender --background --python blender/create_interior.py
-          test -f home_interior.blend
-          test -f home_interior_preview.png
-      - name: Upload Blender project
+          test -s home_interior.blend
+          test -s home_interior_preview.png
+          test -s dining_room_preview.png
+          test -s drawing_room_preview.png
+
+      - name: Reopen saved project and run technical validation
+        run: |
+          mkdir -p technical-test-renders
+          BLENDER_TEST_OUTPUT="$PWD/technical-test-renders" blender --background home_interior.blend --python blender/validate_scene.py
+
+      - name: Upload candidate for visual inspection (not acceptance)
         uses: actions/upload-artifact@v4
         with:
-          name: home-interior-blender
+          name: home-interior-candidate
           path: |
             home_interior.blend
             home_interior_preview.png
             dining_room_preview.png
             drawing_room_preview.png
+            technical-test-renders/
           if-no-files-found: error
+          retention-days: 14
+
+  acceptance:
+    name: Publish accepted model
+    needs: technical-build
+    if: github.event_name == 'workflow_dispatch' && inputs.visual_review_passed == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Download technically validated candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: home-interior-candidate
+          path: accepted-model
+      - name: Upload accepted model
+        uses: actions/upload-artifact@v4
+        with:
+          name: home-interior-accepted
+          path: accepted-model/
+          if-no-files-found: error
+          retention-days: 30
