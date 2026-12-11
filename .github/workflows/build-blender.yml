@@ -29,4 +29,6 @@ jobs:
           path: |
             home_interior.blend
             home_interior_preview.png
+            dining_room_preview.png
+            drawing_room_preview.png
           if-no-files-found: error
