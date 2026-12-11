@@ -229,7 +229,13 @@ fabric_sofa("Main rear sofa",lcx,ly+3.60,0,2.15,.88)
 fabric_sofa("Right long sofa",lx+4.82,ly+2.25,0,2.65,.90)
 # rotate right sofa to run along room depth
 for o in bpy.context.scene.objects:
-    if o.name.startswith("Right long sofa"): o.rotation_euler[2]=math.pi/2
+    if o.name.startswith("Right long sofa"):
+        # Rotate each component around the sofa centre, not around its own origin.
+        px, py = lx+4.82, ly+2.25
+        ox, oy = o.location.x, o.location.y
+        o.location.x = px - (oy-py)
+        o.location.y = py + (ox-px)
+        o.rotation_euler[2] += math.pi/2
 # foreground sofa back toward camera
 fabric_sofa("Foreground sofa",lcx,ly+.62,0,2.85,.88)
 armchair("Left accent chair one",lx+.85,ly+2.15,0)
