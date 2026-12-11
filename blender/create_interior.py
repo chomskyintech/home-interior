@@ -57,17 +57,21 @@ def ring(n,center,radius,z,ma,thick=.025):
     pts=[(center[0]+radius*math.cos(i*2*math.pi/96),center[1]+radius*math.sin(i*2*math.pi/96),z) for i in range(96)]
     return curve(n,pts,thick,ma,True)
 def fabric_sofa(n,x,y,z,w,depth,ma=cream):
-    cube(n+" upholstered plinth",(x,y,z+.24),(w,depth,.38),ma,.13)
-    cube(n+" front rail",(x,y-depth*.47,z+.31),(w-.18,.09,.23),ma,.045)
-    cube(n+" back frame",(x,y+depth*.38,z+.67),(w,.24,.82),ma,.11)
-    for s in (-1,1): cube(n+" rolled arm",(x+s*(w/2-.13),y,z+.53),(.27,depth,.62),ma,.12)
-    count=max(2,round(w/.78))
+    # Layered rounded upholstery rather than a stack of sharp rectangular blocks.
+    cube(n+" upholstered base",(x,y,z+.25),(w,depth,.34),ma,.16)
+    cube(n+" seat deck",(x,y-.045,z+.43),(w-.16,depth*.72,.20),lightcream,.095)
+    cube(n+" back body",(x,y+depth*.34,z+.72),(w,.22,.72),ma,.16)
+    count=max(2,round(w/.72))
     for i in range(count):
         xx=x+(i-(count-1)/2)*(w/count)
-        cube(n+" seat cushion",(xx,y-.06,z+.49),(w/count-.035,depth*.64,.18),lightcream,.075)
-        cube(n+" back cushion",(xx,y+depth*.26,z+.83),(w/count-.045,.17,.48),lightcream,.075)
+        cube(n+" loose seat cushion",(xx,y-.09,z+.54),(w/count-.045,depth*.58,.19),lightcream,.085)
+        pad=cube(n+" loose back cushion",(xx,y+depth*.235,z+.82),(w/count-.055,.19,.49),lightcream,.095)
+        pad.rotation_euler[1]=(-1 if i%2 else 1)*.025
+    for s in (-1,1):
+        cube(n+" rounded arm",(x+s*(w/2-.13),y,z+.58),(.28,depth,.60),ma,.13)
+        cube(n+" arm top pad",(x+s*(w/2-.13),y-.015,z+.88),(.25,depth*.82,.12),lightcream,.055)
     for xx in (-w*.34,w*.34):
-        for yy in (-depth*.34,depth*.30): cube(n+" walnut foot",(x+xx,y+yy,z+.10),(.09,.09,.22),darkwood,.025)
+        for yy in (-depth*.34,depth*.30): cube(n+" tapered walnut foot",(x+xx,y+yy,z+.105),(.085,.085,.21),darkwood,.025)
 def armchair(n,x,y,z,ma=cream):
     cube(n+" seat",(x,y,z+.48),(.73,.70,.18),lightcream,.09)
     cube(n+" upholstered back",(x,y+.27,z+.91),(.74,.18,.88),ma,.13)
@@ -81,13 +85,27 @@ def table_round(x,y,z,r=.62):
     for a in (0,2.094,4.188):
         cube("Coffee table splayed foot",(x+.34*math.cos(a),y+.34*math.sin(a),z+.09),(.36,.07,.07),gold,.025)
 def dining_chair(x,y,z,rot=0):
-    # Individual chair with upholstered curved-back approximation and walnut frame.
-    parts=[]
-    parts.append(cube("Dining chair | upholstered seat",(x,y,z+.49),(.58,.57,.16),cream,.075))
-    back=cube("Dining chair | upholstered back",(x,y+.235,z+.91),(.59,.16,.82),cream,.10);back.rotation_euler[2]=rot
+    # Transform every chair component together so the back faces away from the table.
+    def tr(px,py):
+        dx,dy=px-x,py-y
+        return (x+dx*math.cos(rot)-dy*math.sin(rot),y+dx*math.sin(rot)+dy*math.cos(rot))
+    def part(name,px,py,pz,dim,ma,bev):
+        ox,oy=tr(px,py)
+        o=cube(name,(ox,oy,pz),dim,ma,bev);o.rotation_euler[2]=rot
+        return o
+    part("Dining chair | upholstered seat",x,y,z+.49,(.58,.57,.16),cream,.09)
+    part("Dining chair | padded curved back",x,y+.235,z+.91,(.59,.16,.76),lightcream,.12)
+    # Dark walnut side rails and gently arched top rail.
     for sx in (-1,1):
-        cube("Dining chair | back stile",(x+sx*.27,y+.24,z+.88),(.075,.10,.88),darkwood,.035)
-        for yy in (-.22,.22):cube("Dining chair | leg",(x+sx*.23,y+yy,z+.23),(.065,.065,.46),darkwood,.018)
+        part("Dining chair | walnut side frame",x+sx*.29,y+.22,z+.88,(.075,.10,.88),darkwood,.035)
+        for yy in (-.22,.22):
+            part("Dining chair | tapered leg",x+sx*.23,y+yy,z+.23,(.065,.065,.46),darkwood,.025)
+    pts=[]
+    for i in range(25):
+        a=math.pi*i/24
+        px=x+.30*math.cos(a); py=y+.22+.10*math.sin(a)
+        qx,qy=tr(px,py);pts.append((qx,qy,z+1.30))
+    curve("Dining chair | curved walnut crest",pts,.035,darkwood)
 def curtain_wall_back(cx,y,z0,width,height):
     # Repeated folded fabric strips with a softly curved profile.
     for side in (-1,1):
@@ -203,8 +221,8 @@ for sx in (-1,1):
     for sy in (-1,1):cube("Dining table | carved leg",(tx+sx*1.05,ty+sy*.43,.37),(.16,.16,.70),darkwood,.035)
 # 8 chairs, three along each long side plus one at each end
 for side in (-1,1):
-    for i in (-1,0,1): dining_chair(tx+i*.82,ty+side*.94,0)
-dining_chair(tx-1.72,ty,0); dining_chair(tx+1.72,ty,0)
+    for i in (-1,0,1): dining_chair(tx+i*.82,ty+side*.91,0,math.pi if side<0 else 0)
+dining_chair(tx-1.72,ty,0,math.pi/2); dining_chair(tx+1.72,ty,0,-math.pi/2)
 # sideboard and flowers arrangement on back wall
 cube("Dining console | body",(dcx,dy+DIN["d"]-.43,.55),(2.05,.42,.95),darkwood,.045)
 cube("Dining console | brass top",(dcx,dy+DIN["d"]-.43,1.05),(2.15,.48,.07),gold,.02)
@@ -214,7 +232,15 @@ for i in range(4):
     for j in range(4):
         curve("Flower stem",[(x,dy+DIN["d"]-.35,1.38),(x+(j-1.5)*.10,dy+DIN["d"]-.35,1.70)],.009,walnut)
         uv("Flower bloom",(x+(j-1.5)*.10,dy+DIN["d"]-.35,1.72),(.09,.09,.10),lightcream)
-chandelier(dcx,dy+2.0,H+.0,"loops")
+# The reference pendant is a compact black open-loop sculpture, not a chandelier canopy.
+for i in range(5):
+    xx=dcx+(i-2)*.16
+    pts=[]
+    for j in range(40):
+        a=2*math.pi*j/39
+        pts.append((xx+.10*math.cos(a),dy+2.0+.10*math.sin(a),H-.62+.17*math.sin(a)))
+    curve("Dining pendant | black loop",pts,.022,black,True)
+cyl("Dining pendant | small canopy",(dcx,dy+2.0,H-.02),.075,.045,black)
 # AC on wall above the window
 ac_unit(dx+.55,dy+2.15,2.78)
 
@@ -262,14 +288,14 @@ def area(name,loc,target,power,size):
     d=bpy.data.lights.new(name,"AREA");d.energy=power;d.shape="DISK";d.size=size
     o=bpy.data.objects.new(name,d);bpy.context.collection.objects.link(o);o.location=loc
     o.rotation_euler=(Vector(target)-o.location).to_track_quat("-Z","Y").to_euler()
-area("Dining soft window light",(dx+1,dy+1.4,2.55),(dcx,dy+2,0),260,2.8)
-area("Dining warm ceiling fill",(dcx,dy+2,H-.25),(dcx,dy+2,0),160,2.2)
-area("Living window daylight",(lcx,ly+1.2,2.8),(lcx,ly+3,0),320,3.0)
-area("Living warm ceiling fill",(lcx,ly+2.6,H-.2),(lcx,ly+2.6,0),180,2.5)
+area("Dining soft window light",(dx+1,dy+1.4,2.55),(dcx,dy+2,0),170,3.2)
+area("Dining warm ceiling fill",(dcx,dy+2,H-.25),(dcx,dy+2,0),95,2.8)
+area("Living window daylight",(lcx,ly+1.2,2.8),(lcx,ly+3,0),190,3.4)
+area("Living warm ceiling fill",(lcx,ly+2.6,H-.2),(lcx,ly+2.6,0),110,2.8)
 # render settings
-scene=bpy.context.scene;scene.render.engine="CYCLES";scene.cycles.samples=64;scene.cycles.use_denoising=True
+scene=bpy.context.scene;scene.render.engine="CYCLES";scene.cycles.samples=192;scene.cycles.use_denoising=True
 scene.render.resolution_x=1100;scene.render.resolution_y=770;scene.render.resolution_percentage=100
-scene.view_settings.view_transform="AgX"
+scene.view_settings.view_transform="AgX";scene.view_settings.look="AgX - Medium High Contrast";scene.view_settings.exposure=-0.65
 scene.render.image_settings.file_format="PNG"
 scene.render.film_transparent=False
 scene["project_note"]="Detailed editable visual model based on user photographs. Footprints and positions are approximate; not a measured survey."
@@ -280,9 +306,9 @@ def camera(name,loc,target,lens=40):
     d=bpy.data.cameras.new(name);o=bpy.data.objects.new(name,d);bpy.context.collection.objects.link(o)
     o.location=loc;o.rotation_euler=(Vector(target)-Vector(loc)).to_track_quat("-Z","Y").to_euler();d.lens=lens;return o
 out=os.getcwd()
-cam_d=camera("Dining room camera",(dcx-1.05,dy-1.45,2.15),(dcx+.15,dy+2.25,1.25),48)
+cam_d=camera("Dining room camera",(dcx-2.15,dy-3.15,3.25),(dcx,dy+2.10,.92),34)
 scene.camera=cam_d;scene.render.filepath=os.path.join(out,"dining_room_preview.png");bpy.ops.render.render(write_still=True)
-cam_l=camera("Drawing room camera",(lcx-.10,ly-1.65,2.20),(lcx,ly+2.55,1.35),42)
+cam_l=camera("Drawing room camera",(lcx-.25,ly-2.45,2.75),(lcx,ly+2.55,1.28),34)
 scene.camera=cam_l;scene.render.filepath=os.path.join(out,"drawing_room_preview.png");bpy.ops.render.render(write_still=True)
 # overview camera retained as active camera
 overview=camera("Two-room overview camera",(8.5,-4.0,8.0),(5.6,2.0,1.0),38);scene.camera=overview
