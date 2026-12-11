@@ -210,9 +210,10 @@ scene.render.resolution_percentage=100
 scene.view_settings.view_transform="AgX"
 
 # Set useful viewport framing and camera view
-for area in bpy.context.screen.areas:
-    if area.type=="VIEW_3D":
-        area.spaces.active.region_3d.view_perspective="CAMERA"
+if bpy.context.screen:
+    for area in bpy.context.screen.areas:
+        if area.type=="VIEW_3D":
+            area.spaces.active.region_3d.view_perspective="CAMERA"
 
 # Organize into collections by broad purpose
 # Keep objects editable; descriptive object names are used instead of joined meshes.
@@ -223,10 +224,11 @@ scene["dining_room_dimensions_m"]=f'{DINING["width"]} x {DINING["depth"]}'
 
 # Save beside this script, or to the current Blender file directory when run from Text Editor.
 try:
-    base_dir=os.path.dirname(bpy.data.filepath) if bpy.data.filepath else os.path.expanduser("~/")
-    if not base_dir: base_dir=os.path.expanduser("~/")
+    base_dir=os.path.dirname(bpy.data.filepath) if bpy.data.filepath else os.getcwd()
+    if not base_dir: base_dir=os.getcwd()
     output=os.path.join(base_dir,"home_interior.blend")
     bpy.ops.wm.save_as_mainfile(filepath=output)
     print("Saved Blender project:", output)
+    bpy.ops.render.render(write_still=True)
 except Exception as exc:
     print("Scene created, but save failed:", exc)
