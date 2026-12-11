@@ -63,7 +63,7 @@ for camera_name, filename in [
                 require(os.path.getsize(path) > 20000, f"Render output suspiciously small: {filename}")
                 with open(path, "rb") as f:
                     header = f.read(24)
-                require(header[:8] == b"\\x89PNG\\r\\n\\x1a\\n", f"Invalid PNG signature: {filename}")
+                require(header[:8] == bytes([137, 80, 78, 71, 13, 10, 26, 10]), f"Invalid PNG signature: {filename}")
                 if len(header) == 24:
                     width, height = struct.unpack(">II", header[16:24])
                     require(width == 640 and height == 448, f"Unexpected dimensions for {filename}: {width}x{height}")
