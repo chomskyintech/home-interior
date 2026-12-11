@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home Interior Designer</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#202522;background:#f4f5f2}
+*{box-sizing:border-box}body{margin:0}header{height:62px;background:#fff;border-bottom:1px solid #e1e5df;display:flex;align-items:center;justify-content:space-between;padding:0 22px}
+.brand{font-weight:750;letter-spacing:-.03em}.brand span{color:#548365}.tag{font-size:12px;color:#6c756e}
+main{display:grid;grid-template-columns:290px 1fr;height:calc(100vh - 62px)}aside{background:#fff;border-right:1px solid #e1e5df;padding:18px;overflow:auto}
+h2{font-size:14px;margin:0 0 12px}h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#68736b;margin:22px 0 10px}
+label{display:block;font-size:12px;color:#566158;margin:10px 0 5px}input,select,button{font:inherit}input,select{width:100%;padding:9px;border:1px solid #d8ded8;border-radius:7px;background:#fff;color:#222}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{border:1px solid #d5ddd5;background:#fff;padding:9px 10px;border-radius:7px;cursor:pointer;font-size:12px;color:#26332a}
+button:hover{border-color:#71957b;background:#f6faf6}.primary{background:#355e43;color:#fff;border-color:#355e43}.primary:hover{background:#284b35;color:#fff}
+.note{font-size:11px;line-height:1.5;color:#778078;margin-top:12px}.status{font-size:12px;color:#476c50;min-height:18px;margin-top:12px}
+#viewport{position:relative;min-width:0;background:linear-gradient(135deg,#e8ece7,#dce3dc)}canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;left:16px;top:14px;background:#ffffffdf;border:1px solid #dce2dc;border-radius:8px;padding:9px 12px;font-size:12px;color:#465148;pointer-events:none}
+.legend{position:absolute;bottom:14px;left:16px;background:#ffffffdf;border:1px solid #dce2dc;border-radius:8px;padding:9px 12px;font-size:11px;color:#667168}
+@media(max-width:760px){main{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto;min-height:calc(100vh - 62px)}aside{border-right:0;border-bottom:1px solid #e1e5df;max-height:44vh}.row{grid-template-columns:1fr 1fr}#viewport{height:58vh}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header><div class="brand">HOME <span>INTERIOR</span> DESIGNER</div><div class="tag">Editable 3D room planner · Prototype 0.1</div></header>
+<main>
+<aside>
+<h2>Room setup</h2>
+<label for="room">Active room</label><select id="room"><option value="drawing">Drawing room</option><option value="dining">Dining room</option></select>
+<div class="row"><div><label for="width">Width (metres)</label><input id="width" type="number" min="2" max="20" step=".1" value="6"></div><div><label for="depth">Length (metres)</label><input id="depth" type="number" min="2" max="20" step=".1" value="5"></div></div>
+<label for="height">Wall height (metres)</label><input id="height" type="number" min="2" max="6" step=".1" value="3">
+<button id="apply" class="primary" style="width:100%;margin-top:10px">Apply room dimensions</button>
+<h3>Furniture library</h3>
+<div class="buttons">
+<button data-add="sofa">＋ Sofa</button><button data-add="armchair">＋ Armchair</button>
+<button data-add="diningTable">＋ Dining table</button><button data-add="diningChair">＋ Dining chair</button>
+<button data-add="coffeeTable">＋ Coffee table</button><button data-add="console">＋ Console</button>
+</div>
+<h3>Selected object</h3>
+<div id="selection" class="note">Click a furniture item in the 3D view to select it. Drag it across the floor to reposition.</div>
+<div class="buttons" style="margin-top:10px"><button id="rotate">Rotate 15°</button><button id="delete">Delete</button></div>
+<h3>Project</h3>
+<div class="buttons"><button id="save">Save in browser</button><button id="download">Export JSON</button><button id="reset">Reset room</button><button id="homeView">Reset camera</button></div>
+<div class="status" id="status"></div>
+<p class="note">The starting room dimensions and furniture positions are placeholders, not measurements taken from your photographs. Replace them with measured dimensions before treating this as a construction plan. Doors, windows, wall openings and detailed furniture models are planned for the next iteration.</p>
+</aside>
+<section id="viewport"><div class="hud" id="hud">Drawing room · drag furniture to move · drag empty space to orbit</div><div class="legend">Scroll to zoom · right-drag to pan · click an item to select</div></section>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const viewport=document.getElementById('viewport'), scene=new THREE.Scene();scene.background=new THREE.Color('#e5eae4');
+const camera=new THREE.PerspectiveCamera(45,1,.1,100);camera.position.set(8,7,9);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;viewport.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x899487,2));const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-4,9,6);sun.castShadow=true;scene.add(sun);
+const floorMat=new THREE.MeshStandardMaterial({color:'#c9bca9',roughness:.85}),wallMat=new THREE.MeshStandardMaterial({color:'#eee9df',roughness:.9});
+let roomKey='drawing',rooms={},activeFurniture=[],selected=null,dragging=null,dragOffset=new THREE.Vector3(),roomGroup=new THREE.Group();scene.add(roomGroup);
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3();
+function makeRoom(w,d,h){roomGroup.clear();const floor=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),floorMat);floor.position.y=-.06;floor.receiveShadow=true;roomGroup.add(floor);
+const walls=[{x:0,z:-d/2,rx:0,rz:0,sx:w,sy:h,sz:.12},{x:-w/2,z:0,rx:0,rz:0,sx:.12,sy:h,sz:d},{x:w/2,z:0,rx:0,rz:0,sx:.12,sy:h,sz:d},{x:0,z:d/2,rx:0,rz:0,sx:w,sy:h,sz:.12}];
+walls.forEach(v=>{const m=new THREE.Mesh(new THREE.BoxGeometry(v.sx,v.sy,v.sz),wallMat);m.position.set(v.x,h/2,v.z);m.castShadow=true;m.receiveShadow=true;roomGroup.add(m)});
+const grid=new THREE.GridHelper(Math.max(w,d),Math.round(Math.max(w,d)*2),'#9da99c','#d5dbd3');grid.position.y=.008;roomGroup.add(grid);
+}
+function box(parent,w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+const mats={fabric:new THREE.MeshStandardMaterial({color:'#aaa49a',roughness:.95}),dark:new THREE.MeshStandardMaterial({color:'#594536',roughness:.55}),wood:new THREE.MeshStandardMaterial({color:'#806449',roughness:.7}),cream:new THREE.MeshStandardMaterial({color:'#ded5c7',roughness:.9})};
+function furniture(type){const g=new THREE.Group();g.userData.type=type;g.userData.furniture=true;
+if(type==='sofa'){box(g,2.1,.42,.82,mats.fabric,0,.36,0);box(g,2.1,.72,.2,mats.fabric,0,.82,-.31);for(const x of [-.95,.95])box(g,.2,.48,.82,mats.fabric,x,.55,0);for(const x of [-.58,.58])box(g,.52,.43,.14,mats.cream,x,.73,-.12)}
+if(type==='armchair'){box(g,.9,.38,.78,mats.fabric,0,.34,0);box(g,.9,.65,.18,mats.fabric,0,.75,-.3);for(const x of [-.4,.4])box(g,.15,.48,.78,mats.wood,x,.53,0)}
+if(type==='diningTable'||type==='coffeeTable'){const w=type==='diningTable'?1.8:1.15,d=type==='diningTable'?.95:.7,th=type==='diningTable'?.1:.12;box(g,w,th,d,mats.wood,0,type==='diningTable'?.78:.48,0);for(const x of [-w*.42,w*.42])for(const z of [-d*.38,d*.38])box(g,.09,type==='diningTable'?.75:.43,.09,mats.dark,x,type==='diningTable'?.37:.22,z)}
+if(type==='diningChair'){box(g,.52,.12,.52,mats.cream,0,.48,0);box(g,.52,.62,.1,mats.cream,0,.83,-.22);for(const x of [-.21,.21])for(const z of [-.2,.2])box(g,.055,.45,.055,mats.wood,x,.23,z)}
+if(type==='console'){box(g,1.35,.12,.38,mats.wood,0,.82,0);for(const x of [-.58,.58])box(g,.07,.78,.07,mats.dark,x,.4,0)}
+g.position.y=0;return g}
+function addFurniture(type,x=0,z=0){const obj=furniture(type);obj.position.set(x,0,z);roomGroup.add(obj);activeFurniture.push(obj);select(obj)}
+function select(obj){if(selected)selected.traverse(o=>{if(o.material&&o.material.emissive)o.material.emissive.setHex(0)});selected=obj;if(obj){obj.traverse(o=>{if(o.material&&o.material.emissive)o.material.emissive.setHex(0x263d2b)});document.getElementById('selection').textContent=obj.userData.type+' selected · drag to move or rotate/delete using controls.'}else document.getElementById('selection').textContent='No furniture selected.'}
+function dims(){return {w:Number(document.getElementById('width').value),d:Number(document.getElementById('depth').value),h:Number(document.getElementById('height').value)}}
+function switchRoom(key){if(roomKey&&activeFurniture.length)rooms[roomKey]={...dims(),items:activeFurniture.map(o=>({type:o.userData.type,x:o.position.x,z:o.position.z,rotation:o.rotation.y}))};roomKey=key;const data=rooms[key]|| (key==='drawing'?{w:6,d:5,h:3,items:[{type:'sofa',x:0,z:1},{type:'coffeeTable',x:0,z:0},{type:'armchair',x:-1.8,z:-.3}]}:{w:4.8,d:4.2,h:3,items:[{type:'diningTable',x:0,z:0},...[-1.1,0,1.1].map(x=>({type:'diningChair',x,z:1})),...[-1.1,0,1.1].map(x=>({type:'diningChair',x,z:-1}))]});rooms[key]=data;document.getElementById('width').value=data.w;document.getElementById('depth').value=data.d;document.getElementById('height').value=data.h;document.getElementById('hud').textContent=(key==='drawing'?'Drawing room':'Dining room')+' · drag furniture to move · drag empty space to orbit';activeFurniture=[];select(null);makeRoom(data.w,data.d,data.h);data.items.forEach(i=>{const o=furniture(i.type);o.position.set(i.x,0,i.z);o.rotation.y=i.rotation||0;roomGroup.add(o);activeFurniture.push(o)});}
+function snapshot(){rooms[roomKey]={...dims(),items:activeFurniture.map(o=>({type:o.userData.type,x:+o.position.x.toFixed(2),z:+o.position.z.toFixed(2),rotation:+o.rotation.y.toFixed(3)}))};return {version:1,units:'metres',rooms}}
+document.getElementById('room').addEventListener('change',e=>switchRoom(e.target.value));
+document.getElementById('apply').onclick=()=>{const data=snapshot();makeRoom(data.rooms[roomKey].w,data.rooms[roomKey].d,data.rooms[roomKey].h)};
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addFurniture(b.dataset.add));
+document.getElementById('rotate').onclick=()=>{if(selected)selected.rotation.y+=Math.PI/12};
+document.getElementById('delete').onclick=()=>{if(!selected)return;roomGroup.remove(selected);activeFurniture=activeFurniture.filter(o=>o!==selected);select(null)};
+document.getElementById('save').onclick=()=>{localStorage.setItem('home-interior-project',JSON.stringify(snapshot()));document.getElementById('status').textContent='Saved in this browser.'};
+document.getElementById('download').onclick=()=>{const blob=new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='home-interior-design.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('reset').onclick=()=>{rooms[roomKey]=null;switchRoom(roomKey);document.getElementById('status').textContent='Room reset to starter layout.'};
+document.getElementById('homeView').onclick=()=>{camera.position.set(8,7,9);controls.target.set(0,0,0);controls.update()};
+function setPointer(e){const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera)}
+renderer.domElement.addEventListener('pointerdown',e=>{setPointer(e);const hits=raycaster.intersectObjects(activeFurniture.flatMap(o=>o.children),true);if(hits.length){let o=hits[0].object;while(o&&!o.userData.furniture)o=o.parent;if(o){select(o);dragging=o;controls.enabled=false;raycaster.ray.intersectPlane(plane,hit);dragOffset.copy(hit).sub(o.position)}}else select(null)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;setPointer(e);if(raycaster.ray.intersectPlane(plane,hit)){dragging.position.x=hit.x-dragOffset.x;dragging.position.z=hit.z-dragOffset.z}});
+window.addEventListener('pointerup',()=>{dragging=null;controls.enabled=true});
+function resize(){const w=viewport.clientWidth,h=viewport.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}
+window.addEventListener('resize',resize);resize();switchRoom('drawing');
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+</script>
+</body></html>
