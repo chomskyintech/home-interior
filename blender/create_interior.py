@@ -16,13 +16,13 @@ def material(name, color, rough=.55, metallic=0, noise=0):
         b=m.node_tree.nodes.new("ShaderNodeBump"); b.inputs["Strength"].default_value=.16; b.inputs["Distance"].default_value=.025
         m.node_tree.links.new(n.outputs["Fac"],b.inputs["Height"]); m.node_tree.links.new(b.outputs["Normal"],p.inputs["Normal"])
     return m
-wall=material("Warm greige textured wallpaper",(.72,.68,.61),.92,noise=1)
+wall=material("Warm greige textured wallpaper",(.57,.53,.47),.92,noise=1)
 ivory=material("Ivory ceiling and moulding",(.88,.85,.78))
-cream=material("Champagne upholstery",(.67,.60,.50),.88,noise=1)
-lightcream=material("Pale ivory upholstery",(.82,.77,.68),.9,noise=1)
+cream=material("Champagne upholstery",(.48,.44,.39),.88,noise=1)
+lightcream=material("Pale ivory upholstery",(.70,.66,.60),.9,noise=1)
 darkwood=material("Deep espresso stained wood",(.075,.043,.026),.28)
 walnut=material("Warm walnut",(.22,.12,.065),.3)
-tile=material("Large charcoal porcelain tile",(.105,.095,.085),.25)
+tile=material("Large charcoal porcelain tile",(.055,.048,.042),.32)
 gold=material("Antique brushed brass",(.58,.36,.12),.25,.78)
 black=material("Matte black metal",(.025,.024,.022),.28,.35)
 glass=material("Window glass",(.23,.36,.42),.12)
@@ -149,7 +149,7 @@ def door_back(x,y,z=1.08):
 def chandelier(cx,cy,z,style="ring"):
     cyl("Chandelier ceiling canopy",(cx,cy,z+.02),.15,.06,gold)
     for dx in (-.18,.18):cyl("Chandelier suspension",(cx+dx,cy,z-.36),.012,.72,gold,16)
-    ring("Chandelier sculptural ring",(cx,cy),.72,z-.75,gold,.045)
+    ring("Chandelier sculptural ring",(cx,cy),.48,z-.75,black if style=="loops" else gold,.035)
     if style=="loops":
         for i in range(7):
             xx=cx+(i-3)*.19
@@ -256,12 +256,12 @@ def area(name,loc,target,power,size):
     d=bpy.data.lights.new(name,"AREA");d.energy=power;d.shape="DISK";d.size=size
     o=bpy.data.objects.new(name,d);bpy.context.collection.objects.link(o);o.location=loc
     o.rotation_euler=(Vector(target)-o.location).to_track_quat("-Z","Y").to_euler()
-area("Dining soft window light",(dx+1,dy+1.4,2.55),(dcx,dy+2,0),650,2.8)
-area("Dining warm ceiling fill",(dcx,dy+2,H-.25),(dcx,dy+2,0),420,2.2)
-area("Living window daylight",(lcx,ly+1.2,2.8),(lcx,ly+3,0),900,3.0)
-area("Living warm ceiling fill",(lcx,ly+2.6,H-.2),(lcx,ly+2.6,0),550,2.5)
+area("Dining soft window light",(dx+1,dy+1.4,2.55),(dcx,dy+2,0),260,2.8)
+area("Dining warm ceiling fill",(dcx,dy+2,H-.25),(dcx,dy+2,0),160,2.2)
+area("Living window daylight",(lcx,ly+1.2,2.8),(lcx,ly+3,0),320,3.0)
+area("Living warm ceiling fill",(lcx,ly+2.6,H-.2),(lcx,ly+2.6,0),180,2.5)
 # render settings
-scene=bpy.context.scene;scene.render.engine="CYCLES";scene.cycles.samples=16;scene.cycles.use_denoising=True
+scene=bpy.context.scene;scene.render.engine="CYCLES";scene.cycles.samples=64;scene.cycles.use_denoising=True
 scene.render.resolution_x=1100;scene.render.resolution_y=770;scene.render.resolution_percentage=100
 scene.view_settings.view_transform="AgX"
 scene.render.image_settings.file_format="PNG"
@@ -274,12 +274,12 @@ def camera(name,loc,target,lens=40):
     d=bpy.data.cameras.new(name);o=bpy.data.objects.new(name,d);bpy.context.collection.objects.link(o)
     o.location=loc;o.rotation_euler=(Vector(target)-Vector(loc)).to_track_quat("-Z","Y").to_euler();d.lens=lens;return o
 out=os.getcwd()
-cam_d=camera("Dining room camera",(dcx-3.7,dy-5.5,3.1),(dcx,dy+2.0,1.35),42)
+cam_d=camera("Dining room camera",(dcx-1.05,dy-1.45,2.15),(dcx+.15,dy+2.25,1.25),48)
 scene.camera=cam_d;scene.render.filepath=os.path.join(out,"dining_room_preview.png");bpy.ops.render.render(write_still=True)
-cam_l=camera("Drawing room camera",(lcx-3.4,ly-5.7,3.4),(lcx,ly+2.5,1.35),39)
+cam_l=camera("Drawing room camera",(lcx-.10,ly-1.65,2.20),(lcx,ly+2.55,1.35),42)
 scene.camera=cam_l;scene.render.filepath=os.path.join(out,"drawing_room_preview.png");bpy.ops.render.render(write_still=True)
 # overview camera retained as active camera
-overview=camera("Two-room overview camera",(12.5,-13.0,11.0),(5.6,2.0,1.0),38);scene.camera=overview
+overview=camera("Two-room overview camera",(8.5,-4.0,8.0),(5.6,2.0,1.0),38);scene.camera=overview
 scene.render.filepath=os.path.join(out,"home_interior_preview.png")
 bpy.ops.render.render(write_still=True)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,"home_interior.blend"))
