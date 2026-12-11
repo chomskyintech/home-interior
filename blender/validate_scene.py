@@ -27,7 +27,7 @@ required_names = [
     "Main rear sofa upholstered plinth",
     "Right long sofa upholstered plinth",
     "Foreground sofa upholstered plinth",
-    "Dining room | back wall",
+    "Dining Room | back wall",
     "Drawing Room | back wall",
 ]
 for name in required_names:
