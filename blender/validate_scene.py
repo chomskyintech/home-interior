@@ -24,9 +24,9 @@ for name in camera_names:
 required_names = [
     "Dining table | polished dark stone",
     "Dining console | body",
-    "Main rear sofa upholstered plinth",
-    "Right long sofa upholstered plinth",
-    "Foreground sofa upholstered plinth",
+    "Main rear sofa upholstered base",
+    "Right long sofa upholstered base",
+    "Foreground sofa upholstered base",
     "Dining Room | back wall",
     "Drawing Room | back wall",
 ]
