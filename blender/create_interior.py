@@ -281,5 +281,6 @@ scene.camera=cam_l;scene.render.filepath=os.path.join(out,"drawing_room_preview.
 # overview camera retained as active camera
 overview=camera("Two-room overview camera",(12.5,-13.0,11.0),(5.6,2.0,1.0),38);scene.camera=overview
 scene.render.filepath=os.path.join(out,"home_interior_preview.png")
+bpy.ops.render.render(write_still=True)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,"home_interior.blend"))
 print("Created editable two-room model and three previews in",out)
