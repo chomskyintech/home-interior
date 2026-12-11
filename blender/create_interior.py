@@ -16,7 +16,7 @@ def material(name, color, rough=.55, metallic=0, noise=0):
         b=m.node_tree.nodes.new("ShaderNodeBump"); b.inputs["Strength"].default_value=.16; b.inputs["Distance"].default_value=.025
         m.node_tree.links.new(n.outputs["Fac"],b.inputs["Height"]); m.node_tree.links.new(b.outputs["Normal"],p.inputs["Normal"])
     return m
-wall=material("Warm greige textured wallpaper",(. sixty if False else .72,.68,.61),.92,noise=1)
+wall=material("Warm greige textured wallpaper",(.72,.68,.61),.92,noise=1)
 ivory=material("Ivory ceiling and moulding",(.88,.85,.78))
 cream=material("Champagne upholstery",(.67,.60,.50),.88,noise=1)
 lightcream=material("Pale ivory upholstery",(.82,.77,.68),.9,noise=1)
